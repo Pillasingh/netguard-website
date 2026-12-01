@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetGuard | Network Security Scanner</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: #f1f5f9;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 220px;
+    background: #111c30;
+    padding: 28px 18px;
+}
+
+.logo {
+    color: #38bdf8;
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 45px;
+}
+
+.nav {
+    padding: 15px 10px;
+    color: #cbd5e1;
+    border-radius: 7px;
+    margin-bottom: 8px;
+}
+
+.nav.active {
+    background: #1e3a5f;
+    color: #38bdf8;
+}
+
+.warning {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 100px;
+}
+
+main {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 28px 0;
+}
+
+.card {
+    background: #17243b;
+    border: 1px solid #243650;
+    padding: 23px;
+    border-radius: 10px;
+}
+
+.card small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.number {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #38bdf8;
+}
+
+.green { color: #22c55e; }
+
+.info, .panel {
+    background: #17243b;
+    border: 1px solid #243650;
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.info strong { color: #38bdf8; }
+
+button {
+    border: 0;
+    border-radius: 6px;
+    padding: 13px 19px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.export { background: #15803d; }
+
+.status {
+    color: #22c55e;
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+    margin-top: 15px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #334155;
+    font-size: 13px;
+}
+
+th { color: #38bdf8; }
+td { color: #e2e8f0; }
+
+@media(max-width: 750px) {
+    .sidebar { display: none; }
+    main { padding: 18px; }
+    .cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">NETGUARD</div>
+    <div class="subtitle">CYBER SECURITY</div>
+
+    <div class="nav active">▣ Dashboard</div>
+    <div class="nav">⌕ Device Discovery</div>
+    <div class="nav">▤ Scan History</div>
+    <div class="nav">⇩ Export Reports</div>
+    <div class="nav">ⓘ About Project</div>
+
+    <div class="warning">
+        Use only on networks<br>
+        where you have permission.
+    </div>
+</aside>
+
+<main>
+
+<header>
+    <h1>Network Security Dashboard</h1>
+    <p>Monitor devices and inspect common TCP ports on your local network.</p>
+</header>
+
+<section class="cards">
+
+    <div class="card">
+        <small>ACTIVE DEVICES</small>
+        <div class="number" id="devices">0</div>
+    </div>
+
+    <div class="card">
+        <small>OPEN PORTS FOUND</small>
+        <div class="number green" id="ports">0</div>
+    </div>
+
+    <div class="card">
+        <small>SCANNER STATUS</small>
+        <div class="number green" id="scanner">Offline</div>
+    </div>
+
+</section>
+
+<section class="info">
+    <div>LOCAL IP: <strong id="ip">Not detected</strong></div>
+    <div>NETWORK: <strong id="network">Not detected</strong></div>
+</section>
+
+<section class="panel">
+
+    <button id="scanButton" onclick="startScan()">
+        START NETWORK SCAN
+    </button>
+
+    <button class="export" onclick="exportCSV()">
+        EXPORT CSV
+    </button>
+
+    <div class="status" id="status">
+        Connect your local scanner to begin.
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h3>Discovered Network Devices</h3>
+
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>IP Address</th>
+                <th>Hostname</th>
+                <th>Open Ports</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="deviceTable">
+            <tr>
+                <td colspan="4">No scan results available.</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+
+</section>
+
+<p style="color:#64748b;font-size:12px;">
+    NetGuard Network Scanner | Python and Flask |
+    Cyber Security Minor Project
+</p>
+
+</main>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+let scanResults = [];
+
+async function checkConnection() {
+    try {
+        const response = await fetch(API + "/api/status");
+        if (!response.ok) throw new Error("Scanner unavailable");
+
+        const data = await response.json();
+
+        document.getElementById("ip").textContent = data.local_ip;
+        document.getElementById("network").textContent = data.network;
+        document.getElementById("scanner").textContent = "Online";
+        document.getElementById("status").textContent =
+            "Local scanner connected. Ready to scan.";
+    } catch (error) {
+        document.getElementById("scanner").textContent = "Offline";
+        document.getElementById("status").textContent =
+            "Local scanner unavailable. Start scanner_api.py first.";
+    }
+}
+
+async function startScan() {
+    const button = document.getElementById("scanButton");
+    button.disabled = true;
+    button.textContent = "SCANNING...";
+
+    document.getElementById("status").textContent =
+        "Scanning your authorised local network...";
+
+    try {
+        const response = await fetch(API + "/api/scan", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Scan failed");
+
+        scanResults = data.devices;
+
+        document.getElementById("ip").textContent = data.local_ip;
+        document.getElementById("network").textContent = data.network;
+        document.getElementById("devices").textContent =
+            data.total_devices;
+        document.getElementById("ports").textContent =
+            data.total_open_ports;
+        document.getElementById("scanner").textContent = "Online";
+
+        const table = document.getElementById("deviceTable");
+        table.innerHTML = "";
+
+        if (scanResults.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="4">No responding devices detected.</td></tr>';
+        }
+
+        scanResults.forEach(device => {
+            const row = document.createElement("tr");
+
+            [
+                device.ip,
+                device.hostname,
+                device.ports.length ? device.ports.join(", ") : "None detected",
+                device.status
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+        document.getElementById("status").textContent =
+            "Scan completed. " + data.total_devices +
+            " responding devices detected.";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Error: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "START NETWORK SCAN";
+    }
+}
+
+function exportCSV() {
+    if (!scanResults.length) {
+        alert("Please complete a scan first.");
+        return;
+    }
+
+    const rows = [
+        ["IP Address", "Hostname", "Open Ports", "Status"],
+        ...scanResults.map(d => [
+            d.ip, d.hostname, d.ports.join(", "), d.status
+        ])
+    ];
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {type: "text/csv"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "NetGuard_Report.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+checkConnection();
+</script>
+
+</body>
+</html>
